@@ -1,0 +1,17 @@
+# data
+data/
+
+# python
+__pycache__/
+*.pyc
+
+# jupyter
+.ipynb_checkpoints/
+
+# env
+env/
+venv/
+.venv/
+
+# system
+.DS_Store
