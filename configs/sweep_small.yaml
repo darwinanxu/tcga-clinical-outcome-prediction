@@ -1,0 +1,26 @@
+seed: 21
+
+data:
+  path: data/processed/tcga_stad_survival_dataset.csv
+
+preprocessing:
+  variance_top_k: 128
+  standardize: true
+
+split:
+  train_size: 0.7
+  val_size: 0.15
+  test_size: 0.15
+
+model:
+  type: linear
+
+train:
+  learning_rate: 0.02
+  epochs: 40
+  l2: 0.001
+
+output:
+  checkpoint_dir: results/checkpoints
+  log_dir: results/logs
+  table_dir: results/tables
