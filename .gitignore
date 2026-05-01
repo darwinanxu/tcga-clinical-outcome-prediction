@@ -1,6 +1,9 @@
 # data
 data/
 
+# generated experiment outputs
+results/
+
 # python
 __pycache__/
 *.pyc
