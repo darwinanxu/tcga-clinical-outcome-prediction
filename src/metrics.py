@@ -4,6 +4,17 @@ import numpy as np
 
 
 def concordance_index(time: np.ndarray, event: np.ndarray, risk: np.ndarray) -> float:
+    time = np.asarray(time).ravel()
+    event = np.asarray(event).ravel()
+    risk = np.asarray(risk).ravel()
+
+    if not (len(time) == len(event) == len(risk)):
+        raise ValueError("time, event, and risk must have the same length.")
+    if not np.all(np.isfinite(time)) or not np.all(np.isfinite(risk)):
+        raise ValueError("time and risk must contain only finite values.")
+    if not np.all(np.isin(event, [0, 1])):
+        raise ValueError("event must contain only 0/1 values.")
+
     concordant = 0.0
     comparable = 0.0
 

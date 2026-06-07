@@ -10,6 +10,10 @@ def train_val_test_split(
     test_size: float = 0.15,
     seed: int = 7,
 ) -> dict[str, np.ndarray]:
+    if n_samples <= 0:
+        raise ValueError("n_samples must be positive.")
+    if any(size < 0.0 or size > 1.0 for size in (train_size, val_size, test_size)):
+        raise ValueError("Split sizes must be between 0.0 and 1.0.")
     if not np.isclose(train_size + val_size + test_size, 1.0):
         raise ValueError("Split sizes must sum to 1.0.")
 

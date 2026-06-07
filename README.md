@@ -28,7 +28,7 @@ The repo does not yet include:
 ## Repository Layout
 
 ```text
-tcga-clinical-outcome-prediction/
+tcga-clinical-prediction/
 ├── configs/
 │   ├── base.yaml
 │   ├── sweep_small.yaml
@@ -82,7 +82,7 @@ The processed dataset uses:
 - `time`: overall survival time from `OS_MONTHS`
 - `event`: `1` if `OS_STATUS` contains `DECEASED`, otherwise `0`
 
-These labels are created in [`scripts/prepare_data.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/scripts/prepare_data.py).
+These labels are created in [`scripts/prepare_data.py`](scripts/prepare_data.py).
 
 ## Requirements
 
@@ -122,7 +122,7 @@ data/processed/tcga_stad_survival_dataset.csv
 python3 scripts/run_train.py
 ```
 
-This uses [`configs/base.yaml`](/Users/darwin/projects/tcga-clinical-outcome-prediction/configs/base.yaml) and writes:
+This uses [`configs/base.yaml`](configs/base.yaml) and writes:
 
 - `results/checkpoints/linear_cox_model.npz`
 - `results/logs/train_history.csv`
@@ -146,7 +146,7 @@ This currently prints how many features are retained for a few `top_k` settings.
 
 ## Configuration
 
-The main config file is [`configs/base.yaml`](/Users/darwin/projects/tcga-clinical-outcome-prediction/configs/base.yaml).
+The main config file is [`configs/base.yaml`](configs/base.yaml).
 
 Current configurable sections:
 
@@ -164,14 +164,14 @@ Current configurable sections:
 
 ## Core Modules
 
-- [`src/dataset.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/dataset.py): loading, cleaning, and structuring the processed survival dataset
-- [`src/preprocessing.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/preprocessing.py): standardization and top-variance feature selection
-- [`src/splits.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/splits.py): train/validation/test splitting
-- [`src/models.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/models.py): linear Cox-style risk model
-- [`src/losses.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/losses.py): Cox partial log-likelihood
-- [`src/metrics.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/metrics.py): concordance index
-- [`src/train.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/train.py): end-to-end training pipeline
-- [`src/evaluate.py`](/Users/darwin/projects/tcga-clinical-outcome-prediction/src/evaluate.py): model evaluation helpers
+- [`src/dataset.py`](src/dataset.py): loading, cleaning, and structuring the processed survival dataset
+- [`src/preprocessing.py`](src/preprocessing.py): standardization and top-variance feature selection
+- [`src/splits.py`](src/splits.py): train/validation/test splitting
+- [`src/models.py`](src/models.py): linear Cox-style risk model
+- [`src/losses.py`](src/losses.py): Cox partial log-likelihood
+- [`src/metrics.py`](src/metrics.py): concordance index
+- [`src/train.py`](src/train.py): end-to-end training pipeline
+- [`src/evaluate.py`](src/evaluate.py): model evaluation helpers
 
 ## Tests
 
