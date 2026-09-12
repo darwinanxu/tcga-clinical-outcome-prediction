@@ -42,8 +42,11 @@ def fit_model(
     epochs: int = 150,
     l2: float = 1e-4,
     verbose: bool = True,
+    patience: int = 20,
+    min_delta: float = 1e-4,
 ) -> list[dict[str, float]]:
     history = []
+    best_score, best_state, stale = -np.inf, model.state_dict(), 0
     for epoch in range(1, epochs + 1):
         train_risk = np.clip(model.forward(train_data.x), -50.0, 50.0)
         grad_w, _ = _cox_gradient(train_data.x, train_data.time, train_data.event, train_risk)
@@ -61,11 +64,36 @@ def fit_model(
                 "val_c_index": float(val_metrics["c_index"]),
             }
         )
+        score = val_metrics["c_index"]
+        if score > best_score + min_delta:
+            best_score, best_state, stale = score, model.state_dict(), 0
+        else:
+            stale += 1
+        if patience > 0 and stale >= patience:
+            if verbose: print(f"early stopping at epoch={epoch:03d}; best_val_c_index={best_score:.4f}")
+            break
         if verbose and (epoch == 1 or epoch == epochs or epoch % 10 == 0):
             print(
                 f"epoch={epoch:03d} train_loss={train_loss:.4f} "
                 f"val_c_index={val_metrics['c_index']:.4f}"
             )
+    model.load_state_dict(best_state)
+    return history
+
+def fit_mlp_model(model, train_data, val_data, learning_rate=0.001, epochs=100, l2=1e-4, verbose=True, patience=20, min_delta=1e-4):
+    import torch
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=l2)
+    history, best, best_state, stale = [], -np.inf, None, 0
+    x = torch.as_tensor(train_data.x, dtype=torch.float32); t = torch.as_tensor(train_data.time, dtype=torch.float32); e = torch.as_tensor(train_data.event, dtype=torch.float32)
+    for epoch in range(1, epochs + 1):
+        optimizer.zero_grad(); risk = model(x); order = torch.argsort(t, descending=True); sr, se = risk[order], e[order]
+        loss = -(sr[se > 0] - torch.logcumsumexp(sr, dim=0)[se > 0]).mean() if torch.any(se > 0) else risk.sum() * 0
+        loss.backward(); optimizer.step(); score = evaluate_model(model, val_data)["c_index"]
+        history.append({"epoch": float(epoch), "train_loss": float(loss.detach()), "val_c_index": float(score)})
+        if score > best + min_delta: best, best_state, stale = score, {k: v.detach().clone() for k, v in model.state_dict().items()}, 0
+        else: stale += 1
+        if patience > 0 and stale >= patience: break
+    if best_state: model.load_state_dict(best_state)
     return history
 
 
@@ -118,12 +146,20 @@ def train_pipeline(config_path: str | Path | None = None) -> dict:
     datasets, preprocessing_artifacts = prepare_datasets(config)
     model = build_model(config["model"], n_features=datasets["train"].n_features, seed=config["seed"])
 
-    history = fit_model(model, datasets["train"], datasets["val"], **config["train"])
+    fitter = fit_mlp_model if config["model"].get("type") == "mlp" else fit_model
+    history = fitter(model, datasets["train"], datasets["val"], **config["train"])
     metrics = {split: evaluate_model(model, data) for split, data in datasets.items()}
 
-    checkpoint_path = output_dirs["checkpoint_dir"] / "linear_cox_model.npz"
-    np.savez(checkpoint_path, **model.state_dict())
+    checkpoint_path = output_dirs["checkpoint_dir"] / f"{config['model'].get('type', 'linear')}_cox_model.npz"
+    if config["model"].get("type") == "mlp":
+        import torch
+        torch.save(model.state_dict(), checkpoint_path.with_suffix(".pt"))
+        checkpoint_path = checkpoint_path.with_suffix(".pt")
+    else:
+        np.savez(checkpoint_path, **model.state_dict())
     save_history_csv(history, output_dirs["log_dir"] / "train_history.csv")
+    from .plotting import save_kaplan_meier_plot
+    save_kaplan_meier_plot(datasets["test"].time, datasets["test"].event, model.predict_risk(datasets["test"].x), output_dirs["figure_dir"] / "test_kaplan_meier.png")
     summary = {
         "config": config,
         "metrics": metrics,

@@ -21,8 +21,8 @@ The repo does not yet include:
 
 - Deep learning models
 - Hyperparameter search orchestration
-- Kaplan-Meier plotting
-- Cross-validation
+- Kaplan-Meier risk-group plotting
+- lightweight multi-split cross-validation (`python3 scripts/run_cv.py`)
 - Production-ready experiment tracking
 
 ## Repository Layout
@@ -196,12 +196,9 @@ The current tests cover:
 - The current evaluation is a single random split, not repeated cross-validation.
 - The current repo structure is ready for expansion to PyTorch or richer experiment management later.
 
-## Suggested Next Steps
+## Recent Upgrades
 
-Good next upgrades for this repository would be:
-
-- replace the linear model with a PyTorch MLP-based Cox model
-- add early stopping on validation `c-index`
-- add k-fold cross-validation
-- add risk-group survival plots
-- add richer experiment logging and reproducible config-driven runs
+- Training now uses validation `c-index` early stopping and restores the best checkpoint.
+- Test-set median risk-group Kaplan–Meier plots are saved under `results/figures/`.
+- `scripts/run_cv.py` runs configurable multi-split evaluation and writes a JSON report.
+- Set `model.type: mlp` to use the optional PyTorch MLP model (`pip install torch`).

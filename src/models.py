@@ -36,6 +36,21 @@ class LinearCoxModel:
 
 def build_model(model_config: dict, n_features: int, seed: int = 7) -> LinearCoxModel:
     model_type = model_config.get("type", "linear")
+    if model_type == "mlp":
+        try:
+            import torch
+            import torch.nn as nn
+        except ImportError as exc:
+            raise ImportError("Install torch to use model.type=mlp") from exc
+        class MLPCoxModel(nn.Module):
+            def __init__(self):
+                super().__init__(); torch.manual_seed(seed)
+                hidden = int(model_config.get("hidden_dim", 64))
+                self.net = nn.Sequential(nn.Linear(n_features, hidden), nn.ReLU(), nn.Dropout(float(model_config.get("dropout", 0.1))), nn.Linear(hidden, 1))
+            def forward(self, x): return self.net(x).squeeze(-1)
+            def predict_risk(self, x):
+                with torch.no_grad(): return self(torch.as_tensor(x, dtype=torch.float32)).cpu().numpy()
+        return MLPCoxModel()
     if model_type != "linear":
         raise ValueError(f"Unsupported model type: {model_type}")
     return LinearCoxModel(n_features=n_features, seed=seed)

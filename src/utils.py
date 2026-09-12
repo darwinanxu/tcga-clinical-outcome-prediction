@@ -47,7 +47,7 @@ def load_config(path: str | Path | None = None) -> Dict[str, Any]:
     if path:
         config = deep_update(config, load_yaml(path))
     config["data"]["path"] = str(resolve_project_path(config["data"]["path"]))
-    for key in ("checkpoint_dir", "log_dir", "table_dir"):
+    for key in ("checkpoint_dir", "log_dir", "table_dir", "figure_dir"):
         config["output"][key] = str(resolve_project_path(config["output"][key]))
     return config
 
@@ -58,4 +58,5 @@ def prepare_output_dirs(config: Dict[str, Any]) -> Dict[str, Path]:
         "checkpoint_dir": ensure_dir(Path(output["checkpoint_dir"])),
         "log_dir": ensure_dir(Path(output["log_dir"])),
         "table_dir": ensure_dir(Path(output["table_dir"])),
+        "figure_dir": ensure_dir(Path(output.get("figure_dir", PROJECT_ROOT / "results/figures"))),
     }
